@@ -1,0 +1,8 @@
+.env
+/data/*.sqlite
+/data/*.sqlite-*
+/data/streamer.heartbeat
+/vendor/
+/.phpunit.cache/
+/.phpunit.result.cache
+*.cache

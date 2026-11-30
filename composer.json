@@ -1,0 +1,12 @@
+{
+	"name": "davidwolfpaw/mastodon-term-watch",
+	"description": "Watches a Mastodon instance's post stream for admin-defined terms and queues matches for human review.",
+	"type": "project",
+	"license": "MIT",
+	"require": {
+		"php": ">=8.5"
+	},
+	"require-dev": {
+		"phpunit/phpunit": "^11.0"
+	}
+}

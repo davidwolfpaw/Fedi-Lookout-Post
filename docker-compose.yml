@@ -1,0 +1,31 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${WEB_BIND:-8081}:80"
+    env_file: .env
+    volumes:
+      - ./data:/var/www/html/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/healthcheck.php"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  streamer:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/var/www/html/data
+    command: ["php", "cli/stream.php"]
+    # Same owner as Apache in the web container, so both can write the shared SQLite file.
+    user: www-data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "cli/healthcheck.php"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

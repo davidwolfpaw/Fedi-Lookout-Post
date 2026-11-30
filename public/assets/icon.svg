@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <title>Fedi Lookout Post</title>
+    <style>
+        .dog {
+            fill: #1f2933;
+        }
+
+        .eye,
+        .ear,
+        .nose {
+            fill: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .dog {
+                fill: #f5f7fa;
+            }
+
+            .eye,
+            .ear,
+            .nose {
+                fill: #1f2933;
+            }
+        }
+    </style>
+    <path class="dog"
+        d="M6 1 L12.5 8 Q16 7 19.5 8 L26 1 L27 10 L30.5 14 L27.5 15 L30 19 L26 19.5 L22 23 L20 28 Q16 31.5 12 28 L10 23 L6 19.5 L2 19 L4.5 15 L1.5 14 L5 10 Z" />
+    <path class="ear" d="M7.5 4.5 L11 8.5 L8 10.5 Z" />
+    <path class="ear" d="M24.5 4.5 L21 8.5 L24 10.5 Z" />
+    <path class="eye" d="M9 14 L13.8 16.2 Q11.5 17.6 9 14 Z" />
+    <path class="eye" d="M23 14 L18.2 16.2 Q20.5 17.6 23 14 Z" />
+    <path class="nose" d="M14 24 Q16 23 18 24 Q17 26.5 16 26.5 Q15 26.5 14 24 Z" />
+</svg>

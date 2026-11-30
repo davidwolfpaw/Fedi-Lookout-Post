@@ -1,0 +1,12 @@
+services:
+  web:
+    volumes:
+      - .:/var/www/html
+    environment:
+      - APP_ENV=development
+
+  streamer:
+    volumes:
+      - .:/var/www/html
+    environment:
+      - APP_ENV=development
