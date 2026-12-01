@@ -100,7 +100,7 @@ $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collecti
 <html lang="en">
 <head>
 	<meta charset="utf-8" />
-	<title>Watch list - Fedi Lookout Post</title>
+	<title>Terms - Fedi Lookout Post</title>
 	<link rel="stylesheet" href="<?= Config::url('/assets/style.css') ?>" />
 	<link rel="icon" href="<?= Config::url('/assets/icon.svg') ?>" type="image/svg+xml" />
 </head>
@@ -110,7 +110,7 @@ $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collecti
 		<nav>
 			<a href="<?= Config::url('/index.php') ?>">sightings</a>
 			<a href="<?= Config::url('/index.php?view=reviewed') ?>">logged</a>
-			<a href="<?= Config::url('/terms.php') ?>" aria-current="page">watch list</a>
+			<a href="<?= Config::url('/terms.php') ?>" aria-current="page">terms</a>
 			<a href="<?= Config::url('/logout.php') ?>">sign out</a>
 		</nav>
 	</header>

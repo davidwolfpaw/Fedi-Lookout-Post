@@ -1,5 +1,5 @@
 <?php
-// Downloads the watch list (all watches or one) as CSV, Text or JSON, optionally encoded.
+// Downloads the terms (all watch lists or one) as CSV, Text or JSON, optionally encoded.
 require __DIR__ . '/../includes/bootstrap.php';
 require __DIR__ . '/../includes/auth.php';
 

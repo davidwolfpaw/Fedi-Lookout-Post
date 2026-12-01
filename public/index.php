@@ -70,7 +70,7 @@ function renderPagination(int $page, int $totalPages, string $view): void {
 		<nav>
 			<a href="<?= Config::url('/index.php') ?>" <?= $view !== 'reviewed' ? 'aria-current="page"' : '' ?>>sightings</a>
 			<a href="<?= Config::url('/index.php?view=reviewed') ?>" <?= $view === 'reviewed' ? 'aria-current="page"' : '' ?>>logged</a>
-			<a href="<?= Config::url('/terms.php') ?>">watch list</a>
+			<a href="<?= Config::url('/terms.php') ?>">terms</a>
 			<a href="<?= Config::url('/logout.php') ?>">sign out</a>
 		</nav>
 	</header>
