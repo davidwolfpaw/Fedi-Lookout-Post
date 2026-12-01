@@ -8,6 +8,9 @@ use MastodonTermWatch\Config;
 use MastodonTermWatch\Csrf;
 use MastodonTermWatch\DateFormatter;
 use MastodonTermWatch\Term;
+use MastodonTermWatch\TermList;
+
+const IMPORT_MAX_BYTES = 1048576;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
@@ -46,6 +49,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		);
 	} elseif ($action === 'delete_collection') {
 		Collection::delete((int) ($_POST['collection_id'] ?? 0));
+	} elseif ($action === 'import') {
+		$upload = $_FILES['list'] ?? null;
+		if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'])) {
+			$_SESSION['flash'] = ['type' => 'error', 'message' => 'Choose a file to import.'];
+		} elseif ($upload['size'] > IMPORT_MAX_BYTES) {
+			$_SESSION['flash'] = ['type' => 'error', 'message' => 'That file is over the 1 MB import limit.'];
+		} else {
+			try {
+				$result = TermList::import(
+					(string) file_get_contents($upload['tmp_name']),
+					(int) ($_POST['collection_id'] ?? Collection::DEFAULT_ID),
+					$_SESSION['admin_user']
+				);
+				$_SESSION['flash'] = [
+					'type' => 'note',
+					'message' => sprintf('Imported %d new term(s). Skipped %d already on the list.', $result['added'], $result['skipped'])
+				];
+			} catch (InvalidArgumentException $e) {
+				$_SESSION['flash'] = ['type' => 'error', 'message' => 'Nothing was imported. ' . $e->getMessage()];
+			}
+		}
 	}
 
 	header('Location: ' . Config::url('/terms.php'));
@@ -65,6 +89,9 @@ foreach ($terms as $term) {
 	}
 	$termsByCollection[$collectionId][] = $term;
 }
+
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
 
 $editId = isset($_GET['edit']) ? (int) $_GET['edit'] : null;
 $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collection'] : null;
@@ -88,6 +115,61 @@ $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collecti
 		</nav>
 	</header>
 	<main>
+		<?php if ($flash !== null) { ?>
+			<p class="<?= $flash['type'] === 'error' ? 'error' : 'note' ?>" role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
+				<?= htmlspecialchars($flash['message']) ?>
+			</p>
+		<?php } ?>
+
+		<section class="import-export" aria-labelledby="import-export-heading">
+			<h2 id="import-export-heading">Import and export</h2>
+
+			<form method="post" action="<?= Config::url('/terms-export.php') ?>" class="inline-form">
+				<?= Csrf::field() ?>
+
+				<label for="export-collection">Watch</label>
+				<select id="export-collection" name="collection_id">
+					<option value="">All watches</option>
+					<?php foreach ($collections as $option) { ?>
+						<option value="<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['name']) ?></option>
+					<?php } ?>
+				</select>
+
+				<label for="export-format">Format</label>
+				<select id="export-format" name="format">
+					<option value="csv">CSV</option>
+					<option value="text">Text (phrases only)</option>
+					<option value="json">JSON</option>
+				</select>
+
+				<label class="checkbox-label">
+					<input type="checkbox" name="encode" value="1" checked aria-describedby="encode-help" />
+					Encode file
+				</label>
+
+				<button type="submit">Export</button>
+				<p id="encode-help" class="help">Encoded files hide the words so sharing them won't trip filters. This app reads them back automatically. Anyone else can decode them with <code>base64 -d</code>.</p>
+			</form>
+
+			<form method="post" enctype="multipart/form-data" class="inline-form">
+				<?= Csrf::field() ?>
+				<input type="hidden" name="action" value="import" />
+
+				<label for="import-file">File</label>
+				<input type="file" id="import-file" name="list" accept=".csv,.txt,.json,text/csv,text/plain,application/json" required aria-describedby="import-help" />
+
+				<label for="import-collection">Watch for terms with none listed</label>
+				<select id="import-collection" name="collection_id">
+					<?php foreach ($collections as $option) { ?>
+						<option value="<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['name']) ?></option>
+					<?php } ?>
+				</select>
+
+				<button type="submit">Import</button>
+				<p id="import-help" class="help">CSV, Text or JSON, encoded or not, up to 1 MB. The format is detected automatically. Watches named in the file are created if missing, and terms already on the list are skipped.</p>
+			</form>
+		</section>
+
 		<form method="post" class="inline-form new-collection">
 			<?= Csrf::field() ?>
 			<input type="hidden" name="action" value="create_collection" />
