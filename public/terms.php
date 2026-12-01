@@ -121,15 +121,15 @@ $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collecti
 			</p>
 		<?php } ?>
 
-		<section class="import-export" aria-labelledby="import-export-heading">
+		<section class="panel" aria-labelledby="import-export-heading">
 			<h2 id="import-export-heading">Import and export</h2>
 
 			<form method="post" action="<?= Config::url('/terms-export.php') ?>" class="inline-form">
 				<?= Csrf::field() ?>
 
-				<label for="export-collection">Watch</label>
+				<label for="export-collection">Watch list</label>
 				<select id="export-collection" name="collection_id">
-					<option value="">All watches</option>
+					<option value="">All watch lists</option>
 					<?php foreach ($collections as $option) { ?>
 						<option value="<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['name']) ?></option>
 					<?php } ?>
@@ -158,7 +158,7 @@ $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collecti
 				<label for="import-file">File</label>
 				<input type="file" id="import-file" name="list" accept=".csv,.txt,.json,text/csv,text/plain,application/json" required aria-describedby="import-help" />
 
-				<label for="import-collection">Watch for terms with none listed</label>
+				<label for="import-collection">Watch list for terms with none listed</label>
 				<select id="import-collection" name="collection_id">
 					<?php foreach ($collections as $option) { ?>
 						<option value="<?= (int) $option['id'] ?>"><?= htmlspecialchars($option['name']) ?></option>
@@ -166,197 +166,210 @@ $editCollectionId = isset($_GET['edit_collection']) ? (int) $_GET['edit_collecti
 				</select>
 
 				<button type="submit">Import</button>
-				<p id="import-help" class="help">CSV, Text or JSON, encoded or not, up to 1 MB. The format is detected automatically. Watches named in the file are created if missing, and terms already on the list are skipped.</p>
+				<p id="import-help" class="help">CSV, Text or JSON, encoded or not, up to 1 MB. The format is detected automatically. Watch lists named in the file are created if missing, and terms already on the list are skipped.</p>
 			</form>
 		</section>
 
-		<form method="post" class="inline-form new-collection">
-			<?= Csrf::field() ?>
-			<input type="hidden" name="action" value="create_collection" />
-			<label for="collection-name">New watch</label>
-			<input type="text" id="collection-name" name="name" required />
-			<button type="submit">Create watch</button>
-		</form>
+		<section class="panel" aria-labelledby="new-collection-heading">
+			<h2 id="new-collection-heading">New watch list</h2>
+			<form method="post" class="inline-form">
+				<?= Csrf::field() ?>
+				<input type="hidden" name="action" value="create_collection" />
+				<label for="collection-name">Watch list name</label>
+				<input type="text" id="collection-name" name="name" required />
+				<button type="submit">Create watch list</button>
+			</form>
+		</section>
 
-		<?php foreach ($collections as $collection) { ?>
-			<?php
-				$collectionId = (int) $collection['id'];
-				$isDefault = $collectionId === Collection::DEFAULT_ID;
-			?>
-			<section class="collection-section">
-				<div class="collection-header">
+		<section class="panel" aria-labelledby="collections-heading">
+			<h2 id="collections-heading">Watch lists</h2>
+			<?php foreach ($collections as $collection) { ?>
+				<?php
+					$collectionId = (int) $collection['id'];
+					$isDefault = $collectionId === Collection::DEFAULT_ID;
+				?>
+				<section
+					class="collection-section"
 					<?php if ($editCollectionId === $collectionId) { ?>
-						<form method="post" class="inline-form">
-							<?= Csrf::field() ?>
-							<input type="hidden" name="action" value="update_collection" />
-							<input type="hidden" name="collection_id" value="<?= $collectionId ?>" />
-
-							<label for="collection-name-<?= $collectionId ?>">Name</label>
-							<input
-								type="text"
-								id="collection-name-<?= $collectionId ?>"
-								name="name"
-								value="<?= htmlspecialchars($collection['name']) ?>"
-								required
-							/>
-
-							<label for="collection-match-type-<?= $collectionId ?>">Match type</label>
-							<select id="collection-match-type-<?= $collectionId ?>" name="match_type">
-								<option value="word" <?= $collection['match_type'] === 'word' ? 'selected' : '' ?>>whole word</option>
-								<option value="substring" <?= $collection['match_type'] === 'substring' ? 'selected' : '' ?>>substring</option>
-							</select>
-
-							<label for="collection-scope-<?= $collectionId ?>">Check</label>
-							<?php $collectionScope = $collection['scope'] ?? 'both'; ?>
-							<select id="collection-scope-<?= $collectionId ?>" name="scope">
-								<option value="both" <?= $collectionScope === 'both' ? 'selected' : '' ?>>local and remote</option>
-								<option value="local" <?= $collectionScope === 'local' ? 'selected' : '' ?>>local only</option>
-								<option value="remote" <?= $collectionScope === 'remote' ? 'selected' : '' ?>>remote only</option>
-							</select>
-
-							<button type="submit">Save watch</button>
-							<a href="<?= Config::url('/terms.php') ?>">Cancel</a>
-						</form>
+						aria-label="Editing <?= htmlspecialchars($collection['name']) ?>"
 					<?php } else { ?>
-						<h2><?= htmlspecialchars($collection['name']) ?></h2>
-						<div class="actions">
-							<a href="?edit_collection=<?= $collectionId ?>">Edit watch</a>
-							<?php if (!$isDefault) { ?>
-								<form method="post">
+						aria-labelledby="collection-heading-<?= $collectionId ?>"
+					<?php } ?>
+				>
+					<div class="collection-header">
+						<?php if ($editCollectionId === $collectionId) { ?>
+							<form method="post" class="inline-form">
+								<?= Csrf::field() ?>
+								<input type="hidden" name="action" value="update_collection" />
+								<input type="hidden" name="collection_id" value="<?= $collectionId ?>" />
+
+								<label for="collection-name-<?= $collectionId ?>">Name</label>
+								<input
+									type="text"
+									id="collection-name-<?= $collectionId ?>"
+									name="name"
+									value="<?= htmlspecialchars($collection['name']) ?>"
+									required
+								/>
+
+								<label for="collection-match-type-<?= $collectionId ?>">Match type</label>
+								<select id="collection-match-type-<?= $collectionId ?>" name="match_type">
+									<option value="word" <?= $collection['match_type'] === 'word' ? 'selected' : '' ?>>whole word</option>
+									<option value="substring" <?= $collection['match_type'] === 'substring' ? 'selected' : '' ?>>substring</option>
+								</select>
+
+								<label for="collection-scope-<?= $collectionId ?>">Check</label>
+								<?php $collectionScope = $collection['scope'] ?? 'both'; ?>
+								<select id="collection-scope-<?= $collectionId ?>" name="scope">
+									<option value="both" <?= $collectionScope === 'both' ? 'selected' : '' ?>>local and remote</option>
+									<option value="local" <?= $collectionScope === 'local' ? 'selected' : '' ?>>local only</option>
+									<option value="remote" <?= $collectionScope === 'remote' ? 'selected' : '' ?>>remote only</option>
+								</select>
+
+								<button type="submit">Save watch list</button>
+								<a href="<?= Config::url('/terms.php') ?>">Cancel</a>
+							</form>
+						<?php } else { ?>
+							<h3 id="collection-heading-<?= $collectionId ?>"><?= htmlspecialchars($collection['name']) ?></h3>
+							<div class="actions">
+								<a href="?edit_collection=<?= $collectionId ?>">Edit watch list</a>
+								<?php if (!$isDefault) { ?>
+									<form method="post">
+										<?= Csrf::field() ?>
+										<input type="hidden" name="action" value="delete_collection" />
+										<input type="hidden" name="collection_id" value="<?= $collectionId ?>" />
+										<button type="submit">Remove watch list</button>
+									</form>
+								<?php } ?>
+							</div>
+						<?php } ?>
+					</div>
+
+					<form method="post" class="inline-form add-term">
+						<?= Csrf::field() ?>
+						<input type="hidden" name="action" value="add" />
+						<input type="hidden" name="collection_id" value="<?= $collectionId ?>" />
+
+						<label for="phrase-<?= $collectionId ?>">Phrase</label>
+						<input type="text" id="phrase-<?= $collectionId ?>" name="phrase" required />
+
+						<?php
+							$defaultMatchType = $collection['match_type'] ?? 'word';
+							$defaultScope = $collection['scope'] ?? 'both';
+						?>
+						<label for="match_type-<?= $collectionId ?>">Match type</label>
+						<select id="match_type-<?= $collectionId ?>" name="match_type">
+							<option value="word" <?= $defaultMatchType === 'word' ? 'selected' : '' ?>>whole word</option>
+							<option value="substring" <?= $defaultMatchType === 'substring' ? 'selected' : '' ?>>substring (matches inside other words)</option>
+						</select>
+
+						<label for="scope-<?= $collectionId ?>">Check</label>
+						<select id="scope-<?= $collectionId ?>" name="scope">
+							<option value="both" <?= $defaultScope === 'both' ? 'selected' : '' ?>>local and remote accounts</option>
+							<option value="local" <?= $defaultScope === 'local' ? 'selected' : '' ?>>local accounts only</option>
+							<option value="remote" <?= $defaultScope === 'remote' ? 'selected' : '' ?>>remote accounts only</option>
+						</select>
+
+						<button type="submit">Add term</button>
+					</form>
+
+					<?php if ($editId !== null && isset($termsByCollection[$collectionId])) { ?>
+						<?php foreach ($termsByCollection[$collectionId] as $term) { ?>
+							<?php if ((int) $term['id'] === $editId) { ?>
+								<form id="term-edit-<?= $editId ?>" method="post" action="<?= Config::url('/terms.php') ?>">
 									<?= Csrf::field() ?>
-									<input type="hidden" name="action" value="delete_collection" />
-									<input type="hidden" name="collection_id" value="<?= $collectionId ?>" />
-									<button type="submit">Remove watch</button>
+									<input type="hidden" name="action" value="update" />
+									<input type="hidden" name="term_id" value="<?= $editId ?>" />
 								</form>
 							<?php } ?>
-						</div>
-					<?php } ?>
-				</div>
-
-				<form method="post" class="inline-form add-term">
-					<?= Csrf::field() ?>
-					<input type="hidden" name="action" value="add" />
-					<input type="hidden" name="collection_id" value="<?= $collectionId ?>" />
-
-					<label for="phrase-<?= $collectionId ?>">Phrase</label>
-					<input type="text" id="phrase-<?= $collectionId ?>" name="phrase" required />
-
-					<?php
-						$defaultMatchType = $collection['match_type'] ?? 'word';
-						$defaultScope = $collection['scope'] ?? 'both';
-					?>
-					<label for="match_type-<?= $collectionId ?>">Match type</label>
-					<select id="match_type-<?= $collectionId ?>" name="match_type">
-						<option value="word" <?= $defaultMatchType === 'word' ? 'selected' : '' ?>>whole word</option>
-						<option value="substring" <?= $defaultMatchType === 'substring' ? 'selected' : '' ?>>substring (matches inside other words)</option>
-					</select>
-
-					<label for="scope-<?= $collectionId ?>">Check</label>
-					<select id="scope-<?= $collectionId ?>" name="scope">
-						<option value="both" <?= $defaultScope === 'both' ? 'selected' : '' ?>>local and remote accounts</option>
-						<option value="local" <?= $defaultScope === 'local' ? 'selected' : '' ?>>local accounts only</option>
-						<option value="remote" <?= $defaultScope === 'remote' ? 'selected' : '' ?>>remote accounts only</option>
-					</select>
-
-					<button type="submit">Add term</button>
-				</form>
-
-				<?php if ($editId !== null && isset($termsByCollection[$collectionId])) { ?>
-					<?php foreach ($termsByCollection[$collectionId] as $term) { ?>
-						<?php if ((int) $term['id'] === $editId) { ?>
-							<form id="term-edit-<?= $editId ?>" method="post" action="<?= Config::url('/terms.php') ?>">
-								<?= Csrf::field() ?>
-								<input type="hidden" name="action" value="update" />
-								<input type="hidden" name="term_id" value="<?= $editId ?>" />
-							</form>
 						<?php } ?>
 					<?php } ?>
-				<?php } ?>
 
-				<div class="table-scroll" role="region" aria-label="Terms in <?= htmlspecialchars($collection['name']) ?>" tabindex="0">
-				<table>
-					<caption class="visually-hidden">Terms in <?= htmlspecialchars($collection['name']) ?></caption>
-					<thead>
-						<tr>
-							<th scope="col">Phrase</th>
-							<th scope="col">Match type</th>
-							<th scope="col">Check</th>
-							<th scope="col">Watch</th>
-							<th scope="col">Added by</th>
-							<th scope="col">Added</th>
-							<th scope="col">Actions</th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach ($termsByCollection[$collectionId] as $term) { ?>
-							<?php $id = (int) $term['id']; ?>
+					<div class="table-scroll" role="region" aria-label="Terms in <?= htmlspecialchars($collection['name']) ?>" tabindex="0">
+					<table>
+						<caption class="visually-hidden">Terms in <?= htmlspecialchars($collection['name']) ?></caption>
+						<thead>
 							<tr>
-								<?php if ($editId === $id) { ?>
-									<?php $formId = 'term-edit-' . $id; ?>
-									<td>
-										<input
-											type="text"
-											name="phrase"
-											form="<?= $formId ?>"
-											value="<?= htmlspecialchars($term['phrase']) ?>"
-											aria-label="Phrase"
-											required
-										/>
-									</td>
-									<td>
-										<select name="match_type" form="<?= $formId ?>" aria-label="Match type">
-											<option value="word" <?= $term['match_type'] === 'word' ? 'selected' : '' ?>>whole word</option>
-											<option value="substring" <?= $term['match_type'] === 'substring' ? 'selected' : '' ?>>substring</option>
-										</select>
-									</td>
-									<td>
-										<select name="scope" form="<?= $formId ?>" aria-label="Check">
-											<?php $scope = $term['scope'] ?? 'both'; ?>
-											<option value="both" <?= $scope === 'both' ? 'selected' : '' ?>>local and remote</option>
-											<option value="local" <?= $scope === 'local' ? 'selected' : '' ?>>local only</option>
-											<option value="remote" <?= $scope === 'remote' ? 'selected' : '' ?>>remote only</option>
-										</select>
-									</td>
-									<td>
-										<select name="collection_id" form="<?= $formId ?>" aria-label="Watch">
-											<?php foreach ($collections as $option) { ?>
-												<?php $optionId = (int) $option['id']; ?>
-												<option value="<?= $optionId ?>" <?= $optionId === $collectionId ? 'selected' : '' ?>>
-													<?= htmlspecialchars($option['name']) ?>
-												</option>
-											<?php } ?>
-										</select>
-									</td>
-									<td><?= htmlspecialchars($term['created_by'] ?? '') ?></td>
-									<td><?= htmlspecialchars(DateFormatter::format($term['created_at'] ?? '')) ?></td>
-									<td class="actions">
-										<button type="submit" form="<?= $formId ?>">Save</button>
-										<a href="<?= Config::url('/terms.php') ?>">Cancel</a>
-									</td>
-								<?php } else { ?>
-									<td><?= htmlspecialchars($term['phrase']) ?></td>
-									<td><?= htmlspecialchars($term['match_type']) ?></td>
-									<td><?= htmlspecialchars($term['scope'] ?? 'both') ?></td>
-									<td><?= htmlspecialchars($collection['name']) ?></td>
-									<td><?= htmlspecialchars($term['created_by'] ?? '') ?></td>
-									<td><?= htmlspecialchars(DateFormatter::format($term['created_at'] ?? '')) ?></td>
-									<td class="actions">
-										<a href="?edit=<?= $id ?>">Edit</a>
-										<form method="post">
-											<?= Csrf::field() ?>
-											<input type="hidden" name="action" value="delete" />
-											<input type="hidden" name="term_id" value="<?= $id ?>" />
-											<button type="submit">Remove</button>
-										</form>
-									</td>
-								<?php } ?>
+								<th scope="col">Phrase</th>
+								<th scope="col">Match type</th>
+								<th scope="col">Check</th>
+								<th scope="col">Watch list</th>
+								<th scope="col">Added by</th>
+								<th scope="col">Added</th>
+								<th scope="col">Actions</th>
 							</tr>
-						<?php } ?>
-					</tbody>
-				</table>
-				</div>
-			</section>
-		<?php } ?>
+						</thead>
+						<tbody>
+							<?php foreach ($termsByCollection[$collectionId] as $term) { ?>
+								<?php $id = (int) $term['id']; ?>
+								<tr>
+									<?php if ($editId === $id) { ?>
+										<?php $formId = 'term-edit-' . $id; ?>
+										<td>
+											<input
+												type="text"
+												name="phrase"
+												form="<?= $formId ?>"
+												value="<?= htmlspecialchars($term['phrase']) ?>"
+												aria-label="Phrase"
+												required
+											/>
+										</td>
+										<td>
+											<select name="match_type" form="<?= $formId ?>" aria-label="Match type">
+												<option value="word" <?= $term['match_type'] === 'word' ? 'selected' : '' ?>>whole word</option>
+												<option value="substring" <?= $term['match_type'] === 'substring' ? 'selected' : '' ?>>substring</option>
+											</select>
+										</td>
+										<td>
+											<select name="scope" form="<?= $formId ?>" aria-label="Check">
+												<?php $scope = $term['scope'] ?? 'both'; ?>
+												<option value="both" <?= $scope === 'both' ? 'selected' : '' ?>>local and remote</option>
+												<option value="local" <?= $scope === 'local' ? 'selected' : '' ?>>local only</option>
+												<option value="remote" <?= $scope === 'remote' ? 'selected' : '' ?>>remote only</option>
+											</select>
+										</td>
+										<td>
+											<select name="collection_id" form="<?= $formId ?>" aria-label="Watch list">
+												<?php foreach ($collections as $option) { ?>
+													<?php $optionId = (int) $option['id']; ?>
+													<option value="<?= $optionId ?>" <?= $optionId === $collectionId ? 'selected' : '' ?>>
+														<?= htmlspecialchars($option['name']) ?>
+													</option>
+												<?php } ?>
+											</select>
+										</td>
+										<td><?= htmlspecialchars($term['created_by'] ?? '') ?></td>
+										<td><?= htmlspecialchars(DateFormatter::format($term['created_at'] ?? '')) ?></td>
+										<td class="actions">
+											<button type="submit" form="<?= $formId ?>">Save</button>
+											<a href="<?= Config::url('/terms.php') ?>">Cancel</a>
+										</td>
+									<?php } else { ?>
+										<td><?= htmlspecialchars($term['phrase']) ?></td>
+										<td><?= htmlspecialchars($term['match_type']) ?></td>
+										<td><?= htmlspecialchars($term['scope'] ?? 'both') ?></td>
+										<td><?= htmlspecialchars($collection['name']) ?></td>
+										<td><?= htmlspecialchars($term['created_by'] ?? '') ?></td>
+										<td><?= htmlspecialchars(DateFormatter::format($term['created_at'] ?? '')) ?></td>
+										<td class="actions">
+											<a href="?edit=<?= $id ?>">Edit</a>
+											<form method="post">
+												<?= Csrf::field() ?>
+												<input type="hidden" name="action" value="delete" />
+												<input type="hidden" name="term_id" value="<?= $id ?>" />
+												<button type="submit">Remove</button>
+											</form>
+										</td>
+									<?php } ?>
+								</tr>
+							<?php } ?>
+						</tbody>
+					</table>
+					</div>
+				</section>
+			<?php } ?>
+		</section>
 	</main>
 </body>
 </html>

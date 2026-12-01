@@ -29,7 +29,7 @@ if (($_POST['collection_id'] ?? '') !== '') {
 	$collectionId = (int) $_POST['collection_id'];
 	if (!Collection::exists($collectionId)) {
 		http_response_code(400);
-		exit('Unknown watch.');
+		exit('Unknown watch list.');
 	}
 }
 
