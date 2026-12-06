@@ -11,17 +11,17 @@ class Term {
 		return $pdo->query('SELECT * FROM terms ORDER BY phrase ASC')->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	// Adds a term. Invalid match_type/scope/collection_id fall back to their defaults.
+	// Adds a term and returns whether it was inserted (false for blank or duplicate phrases). Invalid match_type/scope/collection_id fall back to their defaults.
 	public static function add(
 		string $phrase,
 		string $matchType,
 		string $scope,
 		string $createdBy,
 		int $collectionId = Collection::DEFAULT_ID
-	): void {
+	): bool {
 		$phrase = trim($phrase);
 		if ($phrase === '') {
-			return;
+			return false;
 		}
 		$scope = in_array($scope, ['local', 'remote', 'both'], true) ? $scope : 'both';
 		$collectionId = Collection::exists($collectionId) ? $collectionId : Collection::DEFAULT_ID;
@@ -37,6 +37,7 @@ class Term {
 			date('c'),
 			$collectionId,
 		]);
+		return $stmt->rowCount() > 0;
 	}
 
 	// Updates a term in place. Same validation/fallback rules as add().

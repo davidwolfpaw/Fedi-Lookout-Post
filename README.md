@@ -8,14 +8,14 @@ This tool can **only see public posts that federate to the instance** that is ho
 
 ![Fedi Lookout Post logged page showing sightings that have been logged, with who logged each. Account names, links and one personal post are blurred.](docs/logged-screenshot.png)
 
-![Fedi Lookout Post watch list page showing watches (groups of terms), each with an add-term form defaulting to the watch's match type and check, and a table of its terms.](docs/terms-screenshot.png)
+![Fedi Lookout Post terms page showing watch lists (groups of terms), each with an add-term form defaulting to the watch list's match type and check, and a table of its terms.](docs/terms-screenshot.png)
 
 ## How it works
 
 - **`cli/stream.php`** connects to Mastodon's streaming API and holds the connection open, reconnecting automatically if it drops. For every new post it decodes, it strips HTML and checks the text against the term list.
 - A match inserts a row into the local `flagged_posts` queue - it does not touch Mastodon in any way.
 - **`public/index.php`** (Sightings) shows flagged posts to signed-in admins/mods, with a link to open the real post in Mastodon. Sightings can be logged one at a time, a page at a time, or all at once, and logged ones move to the Logged view. Logging a sighting is local only. It is not a moderation action.
-- **`public/terms.php`** (Watch list) lets admins add/remove terms, each either "whole word" (won't match substrings inside unrelated words) or "substring". Each term also has a scope - local accounts only, remote accounts only, or both. Terms are grouped into watches (stored as collections), and editing a watch's match type/scope applies it to every term in that watch at once. Phrases are unique regardless of case.
+- **`public/terms.php`** (Terms) lets admins add/remove terms, each either "whole word" (won't match substrings inside unrelated words) or "substring". Each term also has a scope - local accounts only, remote accounts only, or both. Terms are grouped into watch lists (stored as collections), and editing a watch list's match type/scope applies it to every term in that watch list at once. Phrases are unique regardless of case.
 - Timestamps are stored as ISO 8601 UTC and shown in the admin UI using `DISPLAY_TIMEZONE` and `DATE_FORMAT`.
 
 ## Setup

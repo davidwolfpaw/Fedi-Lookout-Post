@@ -23,6 +23,24 @@ class Collection {
 		return (bool) $stmt->fetchColumn();
 	}
 
+	// One collection row by id, or null if it doesn't exist.
+	public static function find(int $id): ?array {
+		$pdo = Database::connection();
+		$stmt = $pdo->prepare('SELECT * FROM collections WHERE id = ?');
+		$stmt->execute([$id]);
+		$row = $stmt->fetch(PDO::FETCH_ASSOC);
+		return $row === false ? null : $row;
+	}
+
+	// Id of the collection with this exact name, or null if none.
+	public static function idByName(string $name): ?int {
+		$pdo = Database::connection();
+		$stmt = $pdo->prepare('SELECT id FROM collections WHERE name = ?');
+		$stmt->execute([trim($name)]);
+		$id = $stmt->fetchColumn();
+		return $id === false ? null : (int) $id;
+	}
+
 	// Creates a new collection with default match_type/scope ('word'/'both').
 	public static function create(string $name): void {
 		$name = trim($name);

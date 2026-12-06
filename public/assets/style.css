@@ -206,8 +206,7 @@ tr:nth-of-type(even) {
     flex-wrap: wrap;
 }
 
-.add-term,
-.new-collection {
+.add-term {
     margin-bottom: var(--space-lg);
 }
 
@@ -221,12 +220,57 @@ tr:nth-of-type(even) {
     padding: var(--space-2xs);
 }
 
+/* Panels: import and export, new watch list, watch lists */
+
+.panel {
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    border: var(--border);
+    border-radius: var(--radius);
+}
+
+.panel > h2 {
+    margin-top: 0;
+    margin-bottom: var(--space-md);
+}
+
+/* Separates the export form from the import form */
+.panel > .inline-form + .inline-form {
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border-light);
+}
+
+.inline-form .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: inherit;
+    margin-bottom: 0;
+    align-self: center;
+}
+
+.inline-form .help {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--font-size-small);
+}
+
 /* Collections */
 
 .collection-section {
-    margin-bottom: var(--space-xl);
-    padding-bottom: var(--space-lg);
-    border-bottom: var(--border);
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md);
+    border: var(--border);
+    border-radius: var(--radius);
+}
+
+.collection-section:last-child {
+    margin-bottom: 0;
+}
+
+.collection-header h3 {
+    margin: 0;
 }
 
 .collection-header {
