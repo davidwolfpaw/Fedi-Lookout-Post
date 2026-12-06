@@ -119,6 +119,20 @@ class TermListTest extends TestCase {
 		], $this->storedTerms());
 	}
 
+	public function testCsvImportAcceptsWatchListColumn(): void {
+		$csv = "phrase,match_type,scope,watch_list\nalpha,,,Staff\n";
+
+		TermList::import($csv, Collection::DEFAULT_ID, 'tester');
+
+		$this->assertSame('Staff', $this->storedTerms()[0]['watch']);
+	}
+
+	public function testJsonImportAcceptsWatchListKey(): void {
+		TermList::import('[{"phrase": "alpha", "watch_list": "Staff"}]', Collection::DEFAULT_ID, 'tester');
+
+		$this->assertSame('Staff', $this->storedTerms()[0]['watch']);
+	}
+
 	public function testJsonImportAcceptsPlainListOfStrings(): void {
 		TermList::import('["alpha", "beta"]', Collection::DEFAULT_ID, 'tester');
 

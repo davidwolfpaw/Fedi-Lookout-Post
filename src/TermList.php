@@ -125,7 +125,7 @@ class TermList {
 			if (is_string($item)) {
 				$rows[] = self::row($item);
 			} elseif (is_array($item) && is_string($item['phrase'] ?? null)) {
-				$rows[] = self::row($item['phrase'], $item['match_type'] ?? null, $item['scope'] ?? null, $item['watch'] ?? null);
+				$rows[] = self::row($item['phrase'], $item['match_type'] ?? null, $item['scope'] ?? null, self::watchName($item));
 			}
 		}
 		return $rows;
@@ -145,11 +145,17 @@ class TermList {
 				(string) ($record['phrase'] ?? ''),
 				$record['match_type'] ?? null,
 				$record['scope'] ?? null,
-				$record['watch'] ?? null
+				self::watchName($record)
 			);
 		}
 		fclose($handle);
 		return $rows;
+	}
+
+	// Exports write "watch", but the UI calls these "watch lists", so a hand-made file may say
+	// "watch_list" instead. Accept both so those terms don't silently land in the fallback list.
+	private static function watchName(array $record): mixed {
+		return $record['watch'] ?? $record['watch_list'] ?? null;
 	}
 
 	// One phrase per line; blank lines and lines starting with # are skipped.
