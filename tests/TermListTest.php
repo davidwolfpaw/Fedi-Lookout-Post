@@ -68,6 +68,14 @@ class TermListTest extends TestCase {
 		$this->assertSame("badword\ncomma, \"quoted\"\nnastyphrase here\n", TermList::export('text', null, false));
 	}
 
+	public function testStructuredExportsNameTheWatchListColumn(): void {
+		$this->seed();
+
+		$this->assertStringStartsWith("phrase,match_type,scope,watch_list\n", TermList::export('csv', null, false));
+		$json = json_decode(TermList::export('json', null, false), true);
+		$this->assertSame(['phrase', 'match_type', 'scope', 'watch_list'], array_keys($json['terms'][0]));
+	}
+
 	public function testExportCanBeLimitedToOneWatch(): void {
 		$this->seed();
 

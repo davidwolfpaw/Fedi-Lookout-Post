@@ -10,7 +10,7 @@ use Throwable;
 class TermList {
 	public const FORMATS = ['csv', 'json', 'text'];
 	public const ENCODED_MARKER = 'fedi-lookout-post:encoded:v1';
-	private const CSV_COLUMNS = ['phrase', 'match_type', 'scope', 'watch'];
+	private const CSV_COLUMNS = ['phrase', 'match_type', 'scope', 'watch_list'];
 
 	// Every term (or one watch's terms) in the given format.
 	public static function export(string $format, ?int $collectionId, bool $encode): string {
@@ -152,10 +152,10 @@ class TermList {
 		return $rows;
 	}
 
-	// Exports write "watch", but the UI calls these "watch lists", so a hand-made file may say
-	// "watch_list" instead. Accept both so those terms don't silently land in the fallback list.
+	// Exports write "watch_list" to match the UI, but files exported before the rename (and
+	// hand-made ones) say "watch". Accept both so those terms don't silently land in the fallback list.
 	private static function watchName(array $record): mixed {
-		return $record['watch'] ?? $record['watch_list'] ?? null;
+		return $record['watch_list'] ?? $record['watch'] ?? null;
 	}
 
 	// One phrase per line; blank lines and lines starting with # are skipped.
@@ -195,7 +195,7 @@ class TermList {
 				'phrase' => $term['phrase'],
 				'match_type' => $term['match_type'],
 				'scope' => $term['scope'] ?? 'both',
-				'watch' => $names[$termCollectionId] ?? $names[Collection::DEFAULT_ID]
+				'watch_list' => $names[$termCollectionId] ?? $names[Collection::DEFAULT_ID]
 			];
 		}
 		return $rows;
